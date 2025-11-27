@@ -1,0 +1,1995 @@
+  
+
+
+Python的源文件以.py结尾
+Python的字节码：Python为了加快处理速度，会将源代码进行编译，得到pyc结尾的字节码文件，但这并不是必须的。
+Python用来解释执行字节码的部分称为Python虚拟机PVM（Python Virtual Machine）
+
+目前我们安装在电脑上的Python虚拟机都是CPython，即C语言写成的PVM
+其余常见的虚拟机还有Jython（Java书写的Python虚拟机），IronPython（.net平台的Python虚拟机）
+
+冻结的二进制文件（frozen binary）：电脑上不安装Python环境而能够独立运行的程序文件。
+
+
+
+用户主目录
+MacOS： /Users/用户名   
+Linux： /home/用户名  
+
+
+1. mkdir codes && cd codes
+2. 新建立一个文件，以py结尾(hello.py)，保存到~/codes文件夹下。文件的内容如下
+import os             # 导入一个外部的库
+import sys
+print(os.getcwd())    # 查看当前这个程序的执行位置
+print(sys.platform)   # darwin表示我们用的系统内核，windows一般会显示win32
+print('hello, world')
+print(2 ** 3)
+
+3. python3 hello.py    
+
+
+下面我们要换一个方式对这个代码进行执行
+修改以上文件为：
+#! /usr/bin/python3
+import os               #导入一个外部的库
+import sys
+print(os.getcwd())      # 查看当前这个程序的执行位置
+print(sys.platform)     # darwin表示我们用的系统内核，windows一般会显示win32
+print('hello, world')
+print(2 ** 3)
+
+此处输入一个linux命令
+chmod a+x hello.py  让这个文件变成可执行的程序
+./hello.py          ./当前文件夹下
+
+
+
+模块及其导入
+模块：任何一个以.py结尾的文件就被称为是一个模块。
+导入模块：导入模块实际上就是将一个以.py结尾的文件（模块）读取到当前位置并执行
+整个的Python程序就是由多个模块组成，模块之间互相调用。其中只要有一个模块文件指定为主文件就可以了。通常叫做main.py
+例子：
+此时我们书写一个main.py，其中的内容是
+import hello      # 此处会执行hello.py中的所有内容
+print('main')
+
+
+例子：
+此时我们书写一个main.py，其中的内容是
+import hello
+import hello     # 此时的hello不会再执行，因为import只会执行一次
+print('main')
+
+
+重新执行一个模块
+此时我们书写一个main.py，其中的内容是
+import hello
+from imp import reload   # 导入imp这个模块中的reload函数
+
+print()
+reload(hello)            # 此时又执行了一次hello这个模块的内容
+print('main')
+
+
+除了使用import，reload之外，还可以使用exec来运行一个模块文件而不去导入它。
+exec(open('hello.py').read())
+
+exec执行一个模块等于是在执行到这句话的时候将hello.py的内容直接粘贴到此处。
+
+
+
+属性
+模块可以被认为是变量名的包
+例子：
+hello.py 内容是
+title = 'Python'
+
+main.py
+import hello
+
+print(hello.title)        # 此处就是属性，使用.进行调用
+
+
+此时我们对main.py换一个写法
+from hello import title
+
+print(title)
+
+
+常见的内置函数dir
+dir(模块) 作用是查看一个模块中暴露出来的全部属性的列表
+
+import hello
+print(dir(hello))
+会得到结果
+['__builtins__', '__cached__', '__doc__', '__file__', '__loader__', '__name__', '__package__', '__spec__', 'title']
+
+凡是__x__这种类型的变量，都是Python内置的变量，有其特殊的含义。自己书写变量的时候应该尽量避免这种名字的出现
+
+
+
+Python的核心数据类型
+1. 数值类型
+2. 字符串
+3. 列表
+4. 字典
+5. 元组
+6. 集合
+7. 文件
+8. None，True，False
+9. 函数，模块
+10. 类class
+
+
+数值类型
+1. 整数 int
+整数在Python里面没有大小限制，比如2**1024可以得到一个非常大的长的整数类型
+二进制用0b或者0B开头，后面跟上0或者1
+八进制用0o后者0O开头，后面跟上0～7
+十六进制用0x或者0X开头，后面跟上0~9, A~F
+hex(100)  将十进制100换算成十六进制
+oct(100)  将十进制100换算成八进制
+bin(100)  将十进制100换算成二进制
+int(字符串, X进制)  将一个字符串看作是X进制，得到它的十进制结果
+X进制：其中任意进制都是可以的，但是世界上没有0和1进制。
+int() base must be >= 2 and <= 36, or 0
+
+在int的数值类型中，可以使用下划线来对数字进行分割，主要是为了美观易读。
+
+
+2. 浮点数 float 
+CPython中的浮点数，即C/C++/C#/Java中的double, 这些语言中的float是单精度在Python中没有对应的类型
+因为它基本都是通过硬件来直接进行运算的，所以速度快，精度有损失
+科学记数法
+常见的浮点数3.14， 3.14e-1（科学计数法，e或者E都是可以的）
+
+
+
+3. 复数 complex
+Python的复数实际上是两个浮点数组成的，实部和虚部各用一个浮点数
+虚部用j或者J都是可以的
+1j
+type(1j)   # 结果是<class 'complex'>
+
+
+Python和其它语言一样，允许多个不同的数值类型一起进行运算的，此时它会做隐式类型提升（小的转换成大的）
+Python中的大小关系是（占用计算机内存的空间）： 整数 < 浮点数 < 复数
+
+int(3.14)   int()是将括号中的内容变成int整数，结果是3
+float(3)    float()是将括号中的内容变成float浮点数，结果是3.0
+
+数值类型的链式比较
+x<y and y<z  # 其它语言要写成x<y && y<z
+x<y<z        # y介于x和z之间
+x<y and y>z  # python还可以写成x < y > z
+1 < 2 < 3.0 < 4 
+1 == 2 < 3   # 类似于其它语言的1 == 2 and 2 < 3
+
+str和repr显示格式
+str显示的是对人类友好的结果，
+repr显示的是类似机器代码的结果
+
+除法
+/  真正的除法，按照浮点数的运算规则进行除法运算
+// 小数舍入的除法，这种除法如果两个数都是整数，结果依然是整数；如果有任何一个是浮点数，结果也是浮点数
+比如10//3结果3.0
+另外，//的舍入实际上是得到距离它结果最近的且比结果小的整数——向下取整
+5//2, 5//-2    # 得到结果是(2, -3)
+
+实际上在开发过程中，如果涉及到舍入，尽量考虑采用math包，而不去使用//
+import math
+math.floor(2.5)     # floor就是向下取整，结果是2
+math.floor(-2.5)    # 结果是-3
+math.trunc(2.5)     # trunc就是截断，结果是2
+math.trunc(-2.5)    # 结果是-2
+
+
+eval(字符串)的含义是将参数中的字符串当作Python代码去执行
+eval('print("abc")')    结果是abc
+eval('0b1000')          结果是8
+但是这种方式执行的效率比较低
+
+Python是一种解释型语言，边执行边解释（看一部分，执行一部分）
+其它的绝大多数语言都是编译型语言，他们需要完整检查程序，并且经过一个叫做编译的过程得到一个结果，之后来执行这个结果。
+比如我们书写一个C程序的流程
+1. （源代码/源文件）写一个xxx.c的程序/文件，假设这个文件叫做test.c
+2. （编译）将这个c程序变成一个机器认可的格式，比如cc test.c 之后会得到一个a.out的结果
+3. 执行，执行的时候只需要a.out即可，源代码已经不重要了
+
+Python的流程
+1. 写源代码，写一个xxx.py的程序/文件
+2. 解释源代码——机器边看源代码边执行
+‼️Python不需要生成中间结果（不需要编译）
+
+之前我们说的格式化方法可以被看作是一个运算，即
+'%f' % 3.144 可以被理解为'%f'和3.144一起执行%运算
+
+格式化: 此处的格式化是利用了str类中的format函数/方法来完成的
+'{0:o}, {1:x}, {2:b}'.format(64, 64, 64)   # 结果是'100, 40, 1000000'
+此处的0，1，2是序号，也叫占位符
+此处的一个字母o表示8进制，x表示16进制，b表示2进制
+
+'%o, %x, %x, %X' % (64, 64, 255, 255)      # 结果是'100, 40, ff, FF'
+
+
+补码
+计算机中，所有的数值类型存放的都是补码。所以所有运算也都是通过补码来完成的。
+例子：求3的补码
+不断除2，将余数倒过来写：000000.....0000011
+
+例子：求-3的补码
+如果这个数是负数，补码就是它的正数补码表示法求反+1，11111.....1111101
+
+‼️一个正数的补码一定是0开头，一个负数的补码一定是1开头
+
+
+位运算：先将参加运算的数都换成补码，然后逐位进行运算
+& 按位与运算，有0就是0，其余都是1
+| 按位或运算，有1就是1，其余都是0
+^ 按位异或运算，相同为0，不同为1
+~ 按位求反，1变0，0变1
+<<左移，将一个数低位补0，左移一位就相当于对一个数乘以2
+01000 
+
+>>右移，将一个数低位抛弃，高位填写符号位，右移一位就相当于对一个数除以2
+
+x=99 它的二进制是'0b1100011'，一共7位
+x.bit_length()   # 结果是7, 表示二进制的总长度
+len(bin(99))-2   # 之所以减掉2，是因为要去掉二进制前面的0b
+
+
+常见的math模块中的函数
+import math
+math.pi
+math.e
+math.sin()
+math.sqrt(3)
+
+顶层的内置函数
+内置函数位于一个隐含的命名空间中，在Python3中这个模块被称为builtins
+pow(2, 3)      # 等价于2**3
+abs(-3)    
+sum((1,2,3))   # 此处必须使用序列比如元组，列表，结果是6
+min((1,2,3))   # 此处结果是1，也可以写成min(1,2,3)
+max的用法和min一致
+round(2.567), round(2.467), round(2.567, 2), round(2.564, 2)   # 结果是(3, 2, 2.57, 2.56)
+
+
+随机数
+import random
+random.random()         # 产生[0~1)
+random.randint(1, 10)   # 产生一个1～10之间的随机数
+random.choice((1,2,3))  # 随机选择一个元素
+x=[1, 2, 3, 4, 5]
+random.shuffle(x)       # x会被随机打乱，此处的x必须是可变序列，不能是元组
+
+
+4. 小数类型Decimal
+此处的小数类型可以被认为是任意精度的浮点数。
+from decimal import Decimal         # 从decimal这个模块中导入Decimal这个类
+Decimal('0.1')+Decimal('0.1')+Decimal('0.1')-Decimal('0.3')   # 结果是Decimal('0.0')
+
+Decimal('10.0') / Decimal('3.0')    # 结果是Decimal('3.333333333333333333333333333')
+
+import decimal                      # 用import导入整个的decimal模块
+decimal.getcontext().prec=6         # 设置浮点运算的精度
+Decimal('10.0') / Decimal('3.0')    # Decimal('3.33333')
+Decimal('100.0') / Decimal('3.0')   # Decimal('33.3333')
+Decimal('1.0') / Decimal('3.0')     # Decimal('0.333333')
+
+假如我们想在某次运算中临时改变运算精度，而不希望整个的上下文都发生改变，可以使用with
+import decimal
+
+print(decimal.Decimal('10.0') / decimal.Decimal('3.0'))           # 3.333333333333333333333333333
+
+with decimal.localcontext() as ctx:
+    ctx.prec = 2
+    print(decimal.Decimal('10.0') / decimal.Decimal('3.0'))       # 此时结果是3.3
+
+print(decimal.Decimal('10.0') / decimal.Decimal('3.0'))           # 3.333333333333333333333333333
+
+
+
+5. 分数Fraction
+分数和Decimal其实是一样的，可以被认为是另一种不同的表示形式。
+from fractions import Fraction      # 注意模块名有s结尾，但是类名没有s结尾
+x=Fraction(1, 3) 
+y=Fraction(4, 6)
+print(x)            # 结果是1/3，此处是str类型的字符串输出
+x                   # 如果在终端中直接输入x，结果是Fraction(1, 3)，此处是repr类型的字符串输出
+x + y               # 如果在终端中直接输入x，结果是Fraction(1, 1)，此处是repr类型的字符串输出
+print(x+y)          # 结果是1/3，此处是str类型的字符串输出
+
+可以通过浮点数来创建一个分数类型，比如
+Fraction(0.25)结果就是Fraction(1, 4)
+
+
+Python中常见的类型基础：
+(1,2,3) 元组，一旦建立就不能再变动，我们称为不可变类型
+[1,2,3] 列表
+{'name':'tom', 'age':10} 字典
+{1,2,3} 集合
+
+
+集合set
+集合和数学中的集合实际上是一致的。元素唯一且无索引。
+set('hello')    # 结果是{'e', 'o', 'l', 'h'}
+set([1,2,3,4])  # 结果是{1, 2, 3, 4}
+
+集合和字典一样，也适用大括号来表示
+
+type({'e', 'o', 'l', 'h'})  # 结果是<class 'set'>
+
+注意空集合和字典：
+如果我们直接写
+type({})   # <class 'dict'>
+所以我们如果要创建一个空的set，应该写成
+type(set({}))
+
+
+集合元素的添加
+集合的里面只能包含不可变的(unhashable不可哈希化的)对象类型，所以列表，字典甚至集合本身等都不能嵌入到集合中
+s = {1.2}
+s.add((4,5,6))    # 此时集合中的内容是{1.2, (4, 5, 6)}
+s.add(7)          # 此时集合中的内容是{1.2, (4, 5, 6), 7}
+s.add([4,5,6])    # 错误，不允许使用列表进行元素的添加
+s.add({4,5,6})    # 错误，不允许使用集合进行元素的添加
+
+
+集合的运算
+x={1,2,3}
+y={2,3,4}
+x|y 并，结果是{1, 2, 3, 4}
+x&y 交，结果是{2, 3}
+x-y 差，结果是{1}
+x^y 异或，取x和y中的非共有部分，先对(x|y) - (x&y)
+
+
+x>y 判断x是否y的超集，z = {2,3,4,5}，则z>y是True
+x<y 判断x是否y的真子集
+x<=y 判断x是否y的子集
+
+z = {2,3,4}
+z > y 结果是false
+z >= y 结果是True
+
+
+
+动态类型（类似于C语言中的指针，Java和C#中的引用）
+
+变量一定是没有类型，可以认为所有的变量都是引用（对象在内存被分配空间的起始地址）
+
+在Python中，使用未赋值的变量是不正确的（也可以说在Python中是没有办法只声明一个变量的）
+Python中所有的变量都可以被看作引用，即指向对象在内存中的地址。
+
+Python中所有的变量存放的都是引用，引用是一个统一格式的地址。
+
+变量就等于房间号
+x = 1001   
+x = 9001
+
+x = 1
+x = 'fdsfasdfjkshfjkhfdkjsfdhskajfads'
+因为电脑中变量的地址格式都是一样的
+
+
+x1 = [1,2,3]
+x2 = [4,5,6]
+x = (x1, x2)
+x[0][0]=1000
+
+
+
+对象的垃圾回收
+x = 2
+x = 'hello'
+此时2这个对象的地址就丢失了，一旦对象没有了任何引用，它所占用的内存空间很快就会被释放（垃圾回收）
+Python中是通过检测引用计数来完成垃圾回收的。
+
+共享引用的例子
+L1 = [1,2,3]
+L2 = L1[:]      # L1[:]创建了一个新的列表（对象），将这个新列表的地址给了L2
+此时L1和L2互不干扰
+
+L3 = [1,2,3]
+L4 = L3         # 此时L3和L4指向相同的对象地址，所以用L3或者L4做任何修改都会对这个列表产生影响
+
+绝大多数对象都拥有copy()方法来产生一个新对象。
+L5 = L4.copy()
+
+import copy
+L6 = copy.copy(L3)
+L7 = copy.deepcopy(L3)
+
+共享对象的想等比较
+L1 = [1,2,3]
+L2 = L1
+L1 == L2      # ==表示L1和L2的值相等
+L1 is L2      # is表示的是他们的地址是否相等
+import copy
+L3 = copy.copy(L1)
+L1 == L3      # 结果是True
+L1 is L3      # 结果是False，因为我们L3是L1通过拷贝得到的一个新对象，新对象有新的地址
+
+
+查看一个对象被引用的次数
+import sys
+sys.getrefcount(1)      # 结果可能很大，因为Python内部可能是用了很多个对1的引用
+
+
+
+字符串
+Python3中有三种类型的字符串（其中1和2都是不可变的，即字符串是一种不可变的类型，类似于元组）
+1. str用于Unicode文本（人类通过记事本，vi可读）
+2. bytes用于二进制数据(实际上一切文件都是二进制文件，包括文本也是)，二进制文件就是连续的字节序列。
+3. bytearray是bytes的可修改版本
+
+一、str类型的字符串
+1. 普通字符串：用单引号或者双引号包含起来的内容
+
+2. 多行字符串：用三个单引号或者双引号包含起来的内容
+
+3. 原始字符串raw string：在字符串前面加上r，使得\保持原样
+print(r"\n\n") # 结果是\n\n
+转义字符：用\开头的特殊内容, \n \t \\ \' \"
+print('\\')  # 结果是\
+print('\"This\'s\"')  # 结果是"This's"
+print('a\tb')  # 结果是a        b，\t表示8个空格。有的软件为了美观会显示为4个空格，但这在软件内通常都是可调整的。
+
+print('C:\Users\tom\Desktop')是错误的，正确的写法是
+print('C:\\Users\\tom\\Desktop')
+但是这种写法太繁琐，所以我们发明了r开头的原始字符串
+print(r'C:\Users\tom\Desktop')
+
+
+二、bytes字节字符串
+在一个字符串的前面加上b，用来表示这是一个二进制的字符串。这个字符串必须是ASCII格式或者字节。
+print(b'Hello, World')
+print(b'你好') ❌错误的，因为你好不是ASCII字符
+type(b'ss')  # 结果是<class 'bytes'>
+
+
+‼️
+将bytes类型转换为str类型
+byte_str = b'Hello, World'
+print(str(byte_str))  # 结果是b'Hello, World'
+
+utf_str = byte_str.decode('utf-8')  # decode是一个函数，用于将bytes转化为特定格式的字符串，此处的utf-8表示Unicode
+print(utf_str)  # 结果是Hello, World
+
+
+‼️以上两种字符串都是不允许发生变化的（内容）
+
+
+三、bytearray是bytes的可修改版本，在本质上可以被理解为一个列表。
+ba = bytearray(b'hello')
+ba = bytearray('hello', 'utf-8')
+ba = bytearray([104, 101, 108, 108, 111]) # hello
+ba = bytearray(5) # 这里的5表示我有5个ASCII字符的空间，每一个空间默认是0，即\x00 ，所以结果是b'\x00\x00\x00\x00\x00'
+ba = bytearray(5)类似于上面的ba = bytearray([0, 0, 0, 0, 0]) 
+
+
+ba = bytearray([104, 101, 108, 108, 111])   # 范围是0～255
+ba[0] = 72  # ⚠️说明了bytearray是可以修改的
+
+
+Python3中的str实际上是Unicode的“码点”的序列，而不是字节的序列。
+之所以这么说，是因为一个码点可能是1个字节，也可能是多个字节。
+比如中这个字实际上就是一个码点，但是它要用三个字节来存放。
+\xhh            # \x表示十六进制转义字符，后面必须跟2位16进制数
+比如'\xAB'结果'«'， '\xABC'的结果是'«C'， '\xAZC'直接报错了
+\ohhh           # \o表示八进制的转义字符，后面必须跟3位8进制数
+\uhhhh          # \u后面表示必须是4位的16进制Unicode字符
+\Uhhhhhhhh      # \U后面表示必须是8位的16进制Unicode字符
+如果一个\后面跟的内容不是一个正确的转义字符，Python也不会报错，而是直接当作普通字符串对待。
+
+
+字符串的基本操作 ⚠️我们发现str，list，tuple等都支持+和*运算
+字符串的基本操作可以分成3大类：运算(+, *), 分片([])，调用方法
+
+
+'abc''def' 会合成一个新的'abcdef'
+'abc' + 'def' 会合成一个新的'abcdef'
+'abc' + 123 会报错（注意其它语言中基本是合法的）
+'*' * 10 会得到'**********'
+
+'h' in 'hello' 会得到True
+'he' in 'hello' 会得到True
+'ho' in 'hello' 会得到False
+'hello' in 'hello' 会得到True
+'hello ' in 'hello' 会得到False
+name = 'tom'
+for c in name: print(c, end=' ') 在终端中需要按2次回车表示这个句子结束。结果是t o m
+'hello'[0]          # 产生一个新的字符串是'h'
+'hello'[-2]         # 从后面开始向前计数，最后一位是-1，产生一个新的字符串是'l'
+'hello'[1:3]        # 产生一个新的字符串是'el'
+
+str(32)    # 将参数换成str
+repr(32)   # repr是机器内部存放的字符串的形式
+
+ord('s')   # 求字符s对应的数值
+chr(64)    # 求64对应的字符
+
+
+字符串的常见方法
+
+'spammy'.replace('mm', 'uuu')    # 结果是'spauuuy'，此处的结果是一个新的字符串，并非在原始内容上进行替换
+'xxxxYYYxxxxYYYxxxxYYY'.replace('xxxx', 'ZZZZ', 1)   # 结果是'ZZZZYYYxxxxYYYxxxxYYY'
+'xxxxYYYxxxxYYYxxxxYYY'.replace('xxxx', 'ZZZZ', 2)   # 结果是'ZZZZYYYZZZZYYYxxxxYYY'
+
+l = list('hello')     # 结果是['h', 'e', 'l', 'l', 'o']
+s = str(['h', 'e', 'l', 'l', 'o'])   # 结果是"['h', 'e', 'l', 'l', 'o']"，而不是'hello'
+s = ''.join(l)     # s的结果就是'hello'
+'SPAM'.join(['aaa', 'bbb', 'ccc'])   # 结果是'aaaSPAMbbbSPAMccc'
+
+'aaa bbb ccc'.split(' ')           # 结果是['aaa', 'bbb', 'ccc']
+'aaa  bbb  ccc '.split(' ')        # 结果是['aaa', '', 'bbb', '', 'ccc', '']
+'aaa   bbb   ccc   '.split(' ')    # 结果是['aaa', '', '', 'bbb', '', '', 'ccc', '', '', '']
+
+'  h  e l l   o\n \n'.rstrip()    # 结果是'  h  e l l   o'
+'Hello'.upper()  # 结果是HELLO
+'Hello'.lower()  # 结果是hello
+
+'hello}'.isalpha()    # 判断字符串是否只包含26个英文字母
+'hello'.endswith('lo')
+'hello'.startswith('H')    # 结果是False，注意endswith和startswith严格区分大小写
+
+
+字符串的格式化
+字符串格式化的3种方式：f字符串(天然的，原生的)，调用format方法，用字符串做%运算
+
+1. 在字符串前面加上f，用于对字符串进行格式化。
+Python 3.6版本之后添加的新写法，目前看来属于建议使用的方法
+name = 'Tom'; age = 18
+print(f'My name is {name} and I am {age} years old.')
+
+x = 3; y = 5
+print(f'the sum of {x} and {y} is {x + y}.')
+
+pi = 3.141592654
+print(f'{pi:.2f}')  # 在变量的后面加上:后写上格式化内容即可。
+print(f'{pi:,}') 
+
+num = 1000000000
+print(f'{num:,}')  # 结果是1,000,000,000
+
+num = 33
+print(f'|{num:5}|')     # |   33|默认是靠右对齐
+print(f'|{num:<5}|')    # <表示左对齐
+
+
+2. 字符串格式化方法，这种方法大概是Python 2.6才开始引入
+'{}, {} and {}'.format('spam', 'of', 'eggs')
+'{0}, {1} and {2}'.format('spam', 'of', 'eggs')
+'{motto}, {pork} and {food}'.format(motto='spam', pork='ham', food='eggs') # 结果是'spam, ham and eggs'
+'{motto}, {0} and {food}'.format('ham', motto='spam', food='eggs') 
+'{motto}, {0} and {food}'.format(42, motto=3.14, food=[1,2])  # 结果是'3.14, 42 and [1, 2]'
+
+import sys
+'My {1[kind]} runs {0.platform}'.format(sys, {'kind':'laptop'})  # 结果是'My laptop runs darwin'
+'My {map[kind]} runs {sys.platform}'.format(sys=sys, map={'kind':'laptop'})   # 结果和上一个一致
+
+'{0:10} = {1:10}'.format('spam', 123.4567)      # 结果是'spam       =   123.4567'
+'{0:>10} = {1:<10}'.format('spam', 123.4567)    # 结果是'      spam = 123.4567  '
+'{0.platform:>10} = {1[kind]:<10}'.format(sys, dict(kind='laptop')) # 结果是'    darwin = laptop    '
+'{.platform:>10} = {[kind]:<10}'.format(sys, dict(kind='laptop'))   # 结果是'    darwin = laptop    '
+'{0:e}, {1:.3e}, {2:f}'.format(3.14159, 3.14159, 3.14159) # 结果是'3.141590e+00, 3.142e+00, 3.141590'
+'{0:,d}'.format(10000000) # 结果是'10,000,000'
+
+'{0:.{1}f}'.format(1/3.0, 4) # 结果是'0.3333'
+
+
+3. ⚠️不建议使用了⚠️从Python刚刚诞生就存在的字符串格式化表达式
+'...%..%.' % (value, vaule)
+一个字符串可以在其中嵌入%开头的内容，通常是%后面跟上一个字母，用来表示此处有一个占位
+'%%%d' % (1)    # %d表示一个十进制整数的数值类型，%%表示一个%（转义）
+'%d%%' % (30)    # 30%
+'%-10s, %.4f' % ('hello', 3.1415926)  # -表示左对齐，10是总宽度，.4指小数点后4位，四舍五入
+'%s' % (r'c:\z')   # 结果'c:\\z'
+'%r' % (r'c:\z')   # %r表示以repr的方式显示，结果是"'c:\\\\z'"
+'a%cc' % ('b')   # %c表示只打印一个字符，不能多也不能少
+%o, %x, %X分别表示以8进制和16进制进行显示
+'%.2E' % (314.13247)
+'%.2e' % (314.13247)
+
+x = 1.23456789
+'%6.2f | %05.2f | %+06.1f' % (x, x, -1.23) # 结果是'  1.23 | 01.23 | -001.2'
+其中0表示在高位补0，+表示显示结果的符号位
+
+'%.*f' % (4, 3.14159) # 结果是3.1416，其中*也需要在后面给定
+
+'%(qty)d more %(food)s' % {'qty': 1, 'food': 'spam'} # 结果是'1 more spam'
+
+
+
+⚠️这个format并不是字符串的专属函数，很多类型都可以使用
+还有一个顶层的format函数，但是基本不使用
+format(12.3456, '.2f') # 结果是'12.35'，注意第一个参数是实际的值
+
+
+
+
+列表
+不可变类型：数字，字符串，元组，不可变集合
+可变类型：列表，字典，集合，bytearray
+
+
+列表是多个元素的序列（有下标）。列表中的元素可以是任意的类型。
+CPython实现中，列表就是C语言底层的数组
+
+
+1. 基本运算: 列表的运算操作只有+和*，不能使用-和/
+[1, 2] + [3, 4, ]    # 结果是[1, 2, 3, 4]
+['Hi!'] * 3          # 结果是['Hi!', 'Hi!', 'Hi!']
+列表的推导式：[c * 3 for c in 'SPAM'] # 结果是['SSS', 'PPP', 'AAA', 'MMM']
+list(map(abs, [-1, 2, -3, 4, -5]))  # 结果是[1, 2, 3, 4, 5]
+注意不能直接使用map得到结果，map(abs, [-1, 2, -3, 4, -5]) # 结果是<map object at 0x102af2c40>
+
+
+2. 分片——特别注意Python中的分片操作基本都会产生一个新的列表而不是就地修改
+matrix = [[1,2,3], [4,5,6]]
+matrix[1]
+matrix[0][0]
+
+
+3. 列表的修改
+matrix = [1,2,3]
+matrix[0] = 9 # 结果是[9, 2, 3]
+
+给一个列表赋值时的规律：只要涉及到分片(带:的操作)操作就是将后面的内容拆开放入原有list
+如果不涉及到分片，只是某个元素（L[1]），那就将后面的内容作为一个整体放入list
+
+L = ['spam', 'Spam', 'SPAM!']
+L[0:2] = ['cat', 'more']. # L结果是['cat', 'more', 'SPAM!']
+上面的这个分片赋值可以完成的对列表元素的删除和插入操作，但是要万分小心
+L = [1,2,3]
+L[1:2] = [4,5]  # 覆盖：结果是[1, 4, 5, 3]
+L[1] = [6,7]    # 插入：结果是[1, [6, 7], 5, 3]
+L[1:1] = [6,7]  # 插入：结果是[1, 6, 7, [6, 7], 5, 3]
+
+
+L = [1, 6, 7, 4, 5, 3]
+L[1:2] = []     # 删除：结果是[1, 7, 4, 5, 3]
+
+L=[1]
+L[:0] = [2,3,4] # 结果是[2, 3, 4, 1]
+
+L = ['Already', 'got', 'one']
+L[1:] = []    # 结果是['Already']
+L[0] = []     # 结果是[[]]
+
+
+4. 列表的常见函数
+特别注意insert、reverse、remove、extend、clear、append和sort都不会返回任何内容
+注意count、index等都是立刻返回结果的
+L = [1,2,3]
+L.extend(4, 5, 6)       # 错误
+L.extend([4, 5, 6])     # 结果是[1, 2, 3, 4, 5, 6]
+L.extend((7, 8, 9))     # 结果是[1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+L = [1,2,3]
+L.append(4, 5, 6)       # 错误
+L.append([4, 5, 6])     # 结果是[1, 2, 3, [4, 5, 6]]
+L.append((7, 8, 9))     # 结果是[1, 2, 3, [4, 5, 6,], (7, 8, 9)]
+extend在原列表上进行扩展，看起来和+类似，但是+会产生一个新列表
+
+
+L = [1,2,3]
+L.clear()     # 此时的L是[]
+print([1, 2, 3, 1, 2, 1].count(1))   # 查看元素1出现的次数，结果是3
+print(['aaa', 'bb', 'ccc'].index('bb'))  # 取元素bb所在的下标，结果是1
+
+L=[1, 2, 3]
+L.insert(1, [7, 8, 9])     # 结果是[1, [7, 8, 9], 2, 3]，注意insert是就地修改，该方法没有返回值
+
+L=[1, 2, 3]
+L.pop()   # 结果是3，下次再pop结果依次是2和1，当列表空之后会产生错误
+L.pop()   # 结果是2
+L.pop()   # 结果是1
+L.pop()   # 报错
+
+L=[1, 2, 3]
+L.pop(1)  # 按照位置pop，结果是2
+
+L=[111, 222, 333]
+L.remove(1)     # 错误
+L.remove(111)   # 结果是[222, 333]，此处是按照元素内容删除
+
+L = ['abc', 'ABD', 'aBe']   # A对应的数值是65，a对应的数值是97
+# 排序就是按照ASCII的数值编码进行排序，小的数值排在前面
+L.sort()                    # 结果是['ABD', 'aBe', 'abc']
+L.sort(key=str.lower)       # str.lower是将列表元素全部看作小写，结果是['abc', 'ABD', 'aBe']
+L.sort(key=str.lower, reverse=True) # 结果是['aBe', 'ABD', 'abc']
+Python3要求所有元素必须具有相同类型进行排序
+
+L=[1, 2, 3]
+L.reverse()    # 结果是[3, 2, 1]
+
+
+
+5. 常见顶层内置函数对于列表的修改操作
+所有的顶层函数实际上都有返回结果，而list类中自带的函数大部分没有返回结果
+所有的顶层函数产生的这个返回结果实际上是一个新的对象，和原始对象是毫不相关的。
+
+L = ['abc', 'ABD', 'aBe']
+sorted(L, key=str.lower, reverse=True)   # 此时会产生新的结果['aBe', 'ABD', 'abc']
+print(L)  # L的结果依然是['abc', 'ABD', 'aBe']
+
+L = ['abc', 'ABD', 'aBe']
+list(reversed(L))  # 此时会产生新的结果['aBe', 'ABD', 'abc']
+print(L)  # L的结果依然是['abc', 'ABD', 'aBe']
+
+
+
+
+字典
+字典实际上是一种散列结构
+字典都是由键值对组成的内容，键不允许重复，如果反复向字典放入相同的键也不会报错，只是会保留最后一次放的结果
+字典的键必须是不可变类型，比如数字，字符串，布尔，None，元组都可以作为键来使用。
+字典的值没有任何限制，值可以相同，类型任意，
+⚠️字典和集合一样是没有下标/序号的，即没有第0个，第1个的说法。
+
+1. 字典的建立
+{'name': 'tom', 'age': 1}
+{(): 1, (1): 2, (1,2): 3}  ⚠️字典的键一般是不可变类型(比如list列表，dict字典，set集合都不能当作键)
+可以从一个空的字典开始创建一个新的字典
+D={}
+D['name'] = 'tom'
+D[0]=1
+D[0]=2
+# 字典完全通过key来操纵value，没有什么下标或者顺序的概念，key不能相同，最后一次放入的key-value会被保留
+dict.fromkeys(['a', 'b', 'c'], 0)          # 结果是{'a': 0, 'b': 0, 'c': 0}
+dict.fromkeys(['a', 'b', 'c'], [1, 2, 3])  # 结果是{'a': [1, 2, 3], 'b': [1, 2, 3], 'c': [1, 2, 3]}
+dict.fromkeys('spam')                      # 结果是{'s': None, 'p': None, 'a': None, 'm': None}
+
+
+dict(name='tom', age=10)  # 结果是{'name': 'tom', 'age': 10}
+注意这种方式要求键必须是字符串
+
+dict([('name', 'tom'), ('age', 10)])  # 结果是{'name': 'tom', 'age': 10}
+
+
+2. 字典的基本操作   
+注意字典和列表不同
+{'name': 'tom'} + {'age': 1}是错误的
+{'name': 'tom'} * 4也是错误的  
+
+D={'name': 'tom', 'age': 1, 'name1': 'tom', 'age1': 2}
+D['name']                     # 结果是'tom'
+D['name'] = 'jerry'           # 结果是{'name': 'jerry', 'age': 1, 'name1': 'tom', 'age1': 2}
+D['name'] = ['jerry', 'ben']  # 结果是{'name': ['jerry', 'ben'], 'age': 1, 'name1': 'tom', 'age1': 2}
+'name' in D                   # 结果是True
+
+
+3. 字典常见方法
+D={'name': 'tom', 'age': 1, 'name1': 'tom', 'age1': 2}
+set(D.values())    # values是取出D中所有的值，结果是{1, 2, 'tom'}
+list(D.values())   # 结果是['tom', 1, 'tom', 2]
+list(D.keys())     # 结果是['name', 'age', 'name1', 'age1']
+D.items()          # 结果是dict_items([('name', 'tom'), ('age', 1), ('name1', 'tom'), ('age1', 2)])
+print(D.items())   # 结果和上一个一致
+D.get('name')      # 结果是tom
+D.get('zzzz')      # 无结果，或者使用print打印会得到None
+D.get('zzzz', 88)  # 结果是88
+
+D={'name': 'tom', 'age': 1, 'name1': 'tom', 'age1': 2}
+D.update({'name1':'jerry', 'name2':'ben'}) 
+# 有就修改，没有就加进去
+# 结果是{'name': 'tom', 'age': 1, 'name1': 'jerry', 'age1': 2, 'name2': 'ben'}
+
+D={'name': 'tom', 'age': 1, 'name1': 'tom', 'age1': 2}
+D.pop('name')  # 结果是tom
+print(D)       # 结果是{'age': 1, 'name1': 'tom', 'age1': 2}
+
+
+
+元组
+元组是一个基于下标（索引）的对象集合，这个集合元素一旦确定就不能再修改。
+元素和列表一样，其中也可以嵌套其它对象（元组，序列，字典等）
+元组实际上就是一个对象引用的数组，所谓元组不可变，是说元组中这些引用的地址不能被修改。
+T = (1, {'tom': 1}, 2, [3, 4], (5, 6))
+T[1] = {}       # 错误，此处是让T[1]的地址被修改为新的字典{}的地址
+T[1]['tom'] = 2 # 正确(1, {'tom': 2}, 2, [3, 4], (5, 6))
+
+
+1. 元组的创建
+()
+(0)  # 这不是一个元组，而是一个整数，type((0)) 结果是int
+T = (0, )  
+T = 0,       # 类型是tuple，建议元组无论如何都要加上括号，避免后续出错
+T = 0, 1, 2  # 类型是tuple，建议元组无论如何都要加上括号，避免后续出错
+
+2. 元组的基本操作
+(1,2,) + (3,4,)       # 结果是(1, 2, 3, 4)
+(1,2,) * 3            # 结果是(1, 2, 1, 2, 1, 2)
+((1,2,)) * 3          # 结果是(1, 2, 1, 2, 1, 2)
+((1,2,),) * 3         # 结果是((1, 2), (1, 2), (1, 2))
+T = (1, 2, 3, 4, 5,)
+T[0]                    # 结果是1
+T[1:3]                  # 结果是(2, 3)
+
+3. 关于元组中逗号和圆括号的问题
+元组的括号在以下情况中不可省略：函数调用的参数，嵌套在一个更大的表达式中
+元组的逗号在以下情况中不可省略：嵌套在更大的列表，字典中的时候不可以省略
+外层都加上括号我们建议在任何时候，元素最后的元素都加上逗号，最
+
+
+4. 元组的常见方法
+M = ('cc', 'aa', 'dd', 'bb', )
+N = tuple(M)     # 此时M is N是true，M == N也是true
+
+L = list(M)      # 此处得到了一个新的列表L
+T = tuple(L)     # 此处得到了一个新的元组T，此时M is T是false，M == T是true
+
+T = (1, 2, 3, 2, 8, 2,)  # index求的是元素的下标（索引）
+T.index(2)       # index取的括号中元素的下标，即2在元组中的下标，结果是1
+T.index(2, 2)    # 结果是3，第一个参数是要查找的元素，第二个参数是从下标x开始查找
+T.index(2, 3)    # 结果是3，第一个参数是要查找的元素，第二个参数是从下标x开始查找
+T.index(2, 4)    # 结果是5，第一个参数是要查找的元素，第二个参数是从下标x开始查找
+T.index(2, 4, 6) # 结果是5，第一个参数是要查找的元素，第二个参数是从下标x开始查找，第三个参数是查找结束位置的的下标
+index方法如果找不到结果，会抛出一个异常
+T.count(2)       # 结果是3，含义是这个参数2出现了几次
+
+
+5. 常见的顶层函数对元组的操作
+T = ('cc', 'aa', 'dd', 'bb', )
+sorted(T)   # 结果是['aa', 'bb', 'cc', 'dd']，注意结果是list，因为sorted会返回一个结果，而不是在原始位置排序
+
+
+6. 为什么在有了列表之后还要发明元组？
+为了保证程序中数据的一致性（不可变性）
+
+
+
+
+文件
+Python中的文件是通过顶层函数导入的功能，也可以说是默认就被导入的功能。
+很多地方都将文件当作是继列表，元组，字典，集合等之后的一种新的内置类型。
+
+我们在这里讨论的文件都是文本文件。所谓文本文件就是通过记事本打开后人类依然可读的文件。
+
+文件的操作
+变量 = open('文件名', '模式')
+模式用于控制我们能对这个文件做什么
+w：只能对文件写（不能读），如果文件不存在会帮我们建立一个新文件并写入，如果文件存在则覆盖其中的内容重新写
+open('file.txt', 'w')
+open表示打开一个文件准备进行操作
+'file.txt'表示要操作的这个文件的名字，这个名字是可以随便起的
+'w'表示我们要对这个文件进行修改，w是write写这个单词的首字母
+
+通常一个文件被打开之后，要被存入一个变量中
+f1 = open('file.txt', 'w')
+f1.write('hello')  # 此处表示这个hello要被写入文件
+f1.write('hello')
+f1.write('hello')
+f1.close()  # 关闭f1代表的这个文件，如果不关，内容实际上并没有真正写入。
+⚠️当模式处只有w的时候，表示只能对这个文件进行写操作，而不能进行读
+
+w：只能对文件写，如果文件不存在，则建立新文件；如果文件存在‼️则内容全部覆盖
+r：只能对文件读, 如果文件不存在，那么在open的时候就会直接报错
+a：a是append表示追加（不能读），如果不存在则建立新文件；如果文件存在，它就在文件结尾进行追加
+⚠️w，r和a还可以被写成wt，rt和at，他们的含义完全相同
+
+r+：读写，即能读也可以写，但是要求文件必须存在否则报错，r+实际上还拥有追加的特点。例子参考下面r+的例子
+f = open('hello.txt', 'r+')
+# 扩展名只是为了通知操作系统用哪个软件去打开这个文件
+f.write('hello1\n')
+f.write('hello2\n')
+f.flush() # 将缓存中的内容立刻写出到硬盘
+# 此时的写入实际上是写在了缓存里(内存)，并没有真正写入硬盘
+f.seek(2) # 定位到这个文件的第几个字节处
+print('第1行:', f.readline(), end='')
+print('第2行:', f.readline(), end='')
+f.seek(2)
+f.write('1234567890\n')
+# 程序一旦结束就相当于执行了一个f.close(),一旦文件被关闭，缓存的内容就会被立刻写出
+
+f = open('hello.txt', 'r+')
+for l in f:
+    print(l, end='')
+f.close()
+
+with open('hello.txt') as f:
+    for l in f:
+        print(l, end='')
+with叫做上下文管理器，with可以为我们提供自动关闭文件的特性。
+open的时候默认就是r操作
+
+
+
+print和stdout
+x = 'spam'; y = 99; z = ['eggs']
+print(x, y, z)和print(x,      y, z)的结果都是spam 99 ['eggs']
+默认情况下，print打印多个变量时用空格分开
+
+print(x, y, z, sep=', ')结果是spam, 99, ['eggs']
+
+print默认情况下，每次输出都带一个换行，为了解决这个问题，我们可以使用end
+print('hello', end='')  此时只是输出hello但是不换行
+print('hello', end=' world\n')  此时输出hello world并且换行
+
+print(x, y, z, sep='...', file=open('myfile.txt', 'w'))  # 结果是spam...99...['eggs']
+
+
+import sys
+length = sys.stdout.write('hello, world\n')      # 打印出hello, world
+
+sys.stdout = open('mytext.txt', 'w')
+print('hello, world')          # 此时的print没有输出，而是输出到到了mytext.txt文件中
+但是当我们这么做了之后，默认的输出就改成了文件，所以如果在一个程序中需要在文件和控制台中切换输出的位置，我们可以先将stdout存起来
+temp = sys.stdout
+sys.stdout = open('mytext.txt', 'w')
+print('hello, world') 
+sys.stdout = temp
+print('hello, world') 
+
+
+标准错误流
+f=sys.stderr.write('hello')
+
+
+
+
+语句的导论性介绍
+1. 
+if 条件: 
+    语句
+和传统语言对比，条件的圆括号是可选的，语句后面的分号也是可选的
+语句是否被条件所管辖，完全是靠缩进确定的(缩进最好全都靠空格或者全都靠Tab，在Python3中混用空格和Tab是违法的)
+Python的设计哲学：尽量不添加多余的内容，另外Python也是WYSIWYG(what you see is what you get)
+
+if x: 
+    if y: 
+        statements
+else:
+    statements
+
+
+2. 多条语句写在一行上，此时的分号是不可避免的，但是应该尽量少用
+x = 1; y = 1; z = x + y
+
+3. 对于括号，比如(), []等等是可以断行书写的，但是并非所有语句都如此。
+(1,
+2,
+3,
+) 完全合法，这是一个元组
+
+如果我写
+x = 
+如果此处断行是错误的
+
+3. 对于简单语句来说，有时候缩进也是可以省略的
+if x > y: print(x)   
+
+
+4. 异常
+while True: 
+    reply = input('Entry text: ')
+    if reply == 'stop': break
+    try: 
+        num = int(reply)
+    except: 
+        print('error')
+    else: 
+        print(num ** 2)
+
+print('end')
+
+
+
+赋值和表达式
+1. 基础赋值
+name = 'tom'
+
+2. 序列赋值
+a, b = 1, 2     
+a, b = (1, 2)
+a, b = (1, 2, )
+以上3个都是元组赋值，之后的结果中a是1，b是2
+元组赋值a, b = 1, 2中，1和2实际上被组成了一个元组
+基于元组的不可变性，使得下面的语句是合法的
+a, b = b, a   # 含义是交换a和b的值
+
+a, b = [1, 2]           # a=1, b=2
+[a, b, c] = (1, 2, 3)   # 注意a，b和c是三个变量可以单独使用
+(a, b, c) = 'ABC'       # a的结果是A
+(a, b, c) = 'AAAABBBBC' # 直接产生错误，值太多
+((a, b), c) = ('SP', 'AM')  # a是S，b是P，c是AM
+
+a, b, c, d = 'SPAM'
+
+3. 扩展序列解包
+我们可以在变量名的前面添加一个星号进行通用的匹配。
+a, *b = 'SPAM'          # a是S，b是['P', 'A', 'M']
+*a, b = 'SPAM'          # a是['S', 'P', 'A']， b = 'M'
+a, *b, c = 'SPAM'
+扩展序列解包总是会返回一个列表，
+a, *b, c = 'SPM'        # b是['P']
+a, *b, c = 'SP'         # b是[]
+
+扩展序列解包中是不允许出现多个*的，会直接产生错误
+a, *b, c, *d = 'ABCD'   # 直接报错
+
+seq = [1, 2, 3, 4]
+*a = seq   # 单独的一个*没有放在元组中会产生错误
+*a, = seq  # 但是a在一个元组中，结果就是正确的，a就是[1, 2, 3, 4]
+
+
+4. 多目标赋值
+多目标赋值对于不可变的类型一般没有问题，所以如下的不可变类型没什么问题
+a = b = 0
+b = b + 1
+a, b    # 结果是(0, 1)
+
+但是对于可变类型，就可能出现和其它语言不一致的结果
+a = b = []
+b.append(42)
+a, b    # 结果是([42], [42])
+
+以上内容如果需要a和b彻底分开，只能用传统的赋值方式
+a = []
+b = []
+b.append(42)
+
+
+5. 复合赋值
+绝大多数的运算符都可以产生复合赋值运算
+x += y     # x = x + y
+x >>= y    # x = x >> y
+
+x = []
+x += 'SPAM'    # x = x + 'SPAM'
+x的结果是['S', 'P', 'A', 'M']，结果不是['SPAM']
+
+x = ''
+x += 'SPAM'    # x = x + 'SPAM'
+x的结果是'SPAM'
+
+
+变量的名称
+1. 以单下划线开头的变量不会被from model import *
+2. 以双下划线开头和结尾的名字是系统定义的名称，自己尽量不用
+3. 以双下划线开头但是没有结尾的名字是mangle变量
+4. 在交互模式下，单下划线是上一个表达式(不是变量)的结果
+
+
+
+
+if分支测试和逻辑运算符
+语法:
+
+if 条件:
+    statement1
+
+
+if 条件:
+    statement1
+else:
+    statement2
+
+
+if 条件:
+    statement1
+elif 条件:
+    statement2
+elif 条件:
+    statement3
+else:  # 最后的else是可选的
+    statement4
+
+例子：
+score = int(input('input a score: '))
+if score < 0 or score > 100:
+    print('error')
+
+if score >= 90 and score <= 100:
+    print('A')
+elif score >= 80 and score <= 89:
+    print('B')
+elif score >= 70 and score <= 79:
+    print('C')
+elif score >= 60 and score <= 69:
+    print('D')
+else:
+    print('E')
+
+
+Python没有switch语句，但是可以使用字典进行模拟
+def function1(): ...        # 类似C系列语言中的:  返回值类型 function1() {}
+
+
+def function2(): ...        # ...是Python3提供的省略写法，类似于pass语句
+
+
+def default(): ...
+
+
+branch = {
+    'spam': function1(),
+    'ham':  function2(),
+    'eggs': lambda: ...     # lambda也是一个函数或者表达式
+}
+
+branch.get(input(), default())
+
+match语句（其它语言中都称为switch语句，在Python 3.10才被加入）
+week = int(input('week: '))
+match week:
+    case 1:
+        print('xingqiyi')
+    case 2:
+        print('xingqi2')
+    case _: # _是一个特殊写法，表示其它，即不满足前面所有case的时候
+        print('error')
+match只是多路分支的一个简化写法，它只能单纯的比较相等，而且多半都是很少的离散量的比较。
+
+
+
+布尔表达式
+Python的真和假是相当奇怪的，有点类似于C中的0和非0
+1. 数字0，空对象(空列表，元组，字典)，None都是假
+2. 除了假全是真，所有的非0数字和非空对象都是真
+3. 常见的布尔运算有not and 和 or
+
+Python中的短路
+2 or 3, 3 or 2      # 结果是(2, 3)，or运算如果前面为true后面不再计算，同时结果就是前面的内容
+[] or 3, [] or []   # 结果是(3, [])，or运算符前面为false，取后面的内容
+False or []         # 结果是[]
+
+2 and 3, 3 and 2    # 结果是(3, 2)，and运算如果前面为true，我们就直接取后面的结果了
+[] and [], 3 and [], True and []   # 结果是([], [], [])
+True and [1]        # 结果是[1] 
+
+
+Python的三元表达式（类似于其它语言的?:运算符，语法： 条件?结果1:结果2）
+语法： 结果1 if 条件 else 结果2
+执行： 条件为Ture，就取结果1，否则取结果2
+'t' if 'spam' else 'f'  # 结果是't'
+'t' if '' else 'f'      # 结果是'f'
+'t' if [] else 'f'      # 结果是'f'
+A = 't' if [] else 'f'  # 结果不会显示，结果是'f'，结果被存入了变量A
+上面的式子涉及到运算符的优先级，实际上它等价于A = ('t' if [] else 'f')
+
+
+
+循环
+Python中通常用while循环解决绝大多数问题
+如果和可迭代对象相关的循环，可以使用while的更简略写法即for循环
+
+while的语法：
+while 条件: 
+    statement1
+else: 
+    statement2
+条件为True不断执行循环，当循环正常结束时（比如里面没有执行break）就执行else部分，else部分是可选的
+
+
+二、循环：python有2种循环的形式分别是万能的while和常用的for
+1. while循环
+语法：
+while 条件:
+    语句
+else:
+    语句
+
+i = 0  # while循环开始前通常需要定义一个变量用于控制循环是否结束，这个变量通常被称为⚠️“循环变量”
+while i < 5: # while条件为true就一直执行，这个条件一般被称为⚠️“循环终止条件”
+    print('hello')  # while循环管辖的所有内容被称为⚠️“循环体”，即每次循环都要执行的部分
+    i += 1  # 在while的里面一定要修改循环变量，否则循环永远不可能结束被称为⚠️“死循环”
+else:  # 当一个循环正常结束的时候，会执行else后面的内容。else是可选的
+    print('end')
+
+
+
+
+i = 0
+while i < 5:
+    print('hello')
+    if i == 8:
+        break  # break表示终止循环的执行
+    i += 1
+else:  # 所谓的循环正常结束就是在其中没有执行过break，如果执行过break则else不再执行
+    print('end')
+
+
+
+i = 0
+j = 0
+k = 0
+while i < 10:
+    while j < 10:
+        while k < 10:
+            if i + j + k == 17:
+                print(i, j, k)
+            k += 1
+        j += 1
+        k = 0
+    i += 1
+    j = 0
+
+
+
+
+跳出一个嵌套的多重循环，可以将循环封装在一个函数里，使用return来结束
+def f():
+    i = 0
+    j = 0
+    k = 0
+    while i < 10:
+        while j < 10:
+            while k < 10:
+                if i + j + k == 17:
+                    print(i, j, k)
+                    return
+                k += 1
+            j += 1
+            k = 0
+        i += 1
+        j = 0
+
+print('begin')
+f()
+print('end')
+
+
+
+i = 0
+j = 0
+k = 0
+flag = False  # 找到一组解之后，就让这个标记变为true
+while i < 10:
+    while j < 10:
+        while k < 10:
+            if i + j + k == 17:
+                print(i, j, k)
+                flag = True
+                break
+            k += 1
+        if flag: break
+        j += 1
+        k = 0
+    if flag: break
+    i += 1
+    j = 0
+
+用函数的方式来结束循环方便清晰，但是运行速度相对来说慢（只要涉及到函数的调用，速度都是比较慢的）
+用⚠️标识位的方式，程序难写，但是运行速度相对较快。
+
+
+⚠️continue尽量不要使用
+这个语句也用在循环中，用法位置和break几乎一样，但是continue表示跳过本地循环的剩余部分，开始下一次循环
+i = 0
+while i < 5:
+    i += 1
+    if i == 3:
+        continue
+    print(i)
+else:
+    print('end')  # ⚠️即便执行了continue，else也会正常执行
+
+
+2. for循环
+⚠️Python发明for的初衷就是为了遍历/循环集合类型，比如列表，元组，字符串等等。
+并不是打算让for作为while的简化形式而存在的。
+但是其他语言中发明for是为了让它替换掉while的一部分功能的。
+for (var i = 0; i < 3; i++)
+    System.out.println(i);
+
+String[] words = {"aaa", "bbb", "ccc"};
+for (String word : words)
+    System.out.println(word);
+
+
+words = ['aaa', 'bbb', 'ccc']
+for word in words:  # 这种for就是python最开始发明for的用法
+    print(word)
+
+for i in range(5, 11):  # 这种就是用python计数的例子
+    print(i)
+
+⚠️python的for结尾处也可以添加else，作用和while完全一致
+
+
+
+flag = False
+for i in range(0, 10):
+    for j in range(0, 10):
+        for k in range(0, 10):
+            if i + j + k == 17:
+                print(i, j, k)
+                flag = True
+                break
+        if flag: break
+    if flag: break
+
+
+for i in range(0, 10):
+    for j in range(0, 10):
+        for k in range(0, 10):
+            if i + j + k == 17:
+                print(i, j, k)
+
+
+
+
+
+for循环：通常用来进行对象的迭代
+语法：
+for target in 可迭代对象:
+    statement
+else:  # 和while一样，当循环正常结束时（比如里面没有执行break）就执行else部分，else部分是可选的
+    statement
+
+
+例子：
+for x in ['spam', 'Spam', 'SPAM']:
+    print(x, end=' ')
+
+
+for x in 'SPAM':
+    print(x, end=' ')
+
+
+T = [(1, 2,), (3, 4,), (5, 6,)]
+for (x, y) in T:
+    print(x + y, end=' ')
+
+
+
+模拟一下类C语言中的for循环也是可以的
+tuple(range(5))         # 结果是(0, 1, 2, 3, 4)
+tuple(range(4, 10))     # 结果是(4, 5, 6, 7, 8, 9)
+tuple(range(1, 10, 2))  # 结果是(1, 3, 5, 7, 9)
+
+for i in tuple(range(5)):
+    print(i)
+
+tuple/list在Python3中是可以省略的，Python3会自动将range的结果变成一个list
+
+上一个例子，我们只是模拟了其它语言中for循环从x～y的过程，更多的时候，我们是要使用下标来操纵一个元素
+对比一下下面两个例子：
+X = ['spam', 'Spam', 'SPAM']
+i = 0
+while i < len(X):
+    print(X[i], end=' ')
+    i += 1
+
+
+X = ['spam', 'Spam', 'SPAM']
+for i in range(len(X)): 
+    print(X[i], end=' ')
+
+
+map函数: map函数也有循环的意味，将后面数组中每一个元素都做一些事情
+list(map(abs, [-1, -2, -3]))
+list(map(abs, (-1, -2, -3)))
+list(map(len, ['a', 'ab', 'abc']))
+
+
+zip函数：zip的输入是多个序列，返回值是将这些序列中的元素并排得到一个元组的表
+L1 = [1, 2, 3]
+L2 = [4, 5, 6]
+zip(L1, L2)             # 结果是<zip object at 0x1029d7380>
+list(zip(L1, L2))       # 结果是[(1, 4), (2, 5), (3, 6)]
+tuple(zip(L1, L2))      # 结果是((1, 4), (2, 5), (3, 6))
+如果L1和L2长度不一致，长的部分会被直接抛弃。
+
+zip通常可以用来构造字典
+L1 = [1, 2, 3, 7, 8, 9]
+L2 = [4, 5, 6]
+dict(zip(L1, L2))       # 结果是{1: 4, 2: 5, 3: 6}
+
+
+enumerate: 枚举，同时产生索引/下标和元素
+X = 'spam'
+list(enumerate(X))   # 结果是[(0, 's'), (1, 'p'), (2, 'a'), (3, 'm')]
+
+
+
+
+
+迭代
+L = [1, 2, 3]
+I = L.__iter__()      # 获取一个迭代器
+I.__next__()          # 结果是1，获取迭代器中的下一个元素
+I.__next__()          # 结果是2，获取迭代器中的下一个元素
+I.__next__()          # 结果是3，获取迭代器中的下一个元素
+I.__next__()          # 得到异常StopIteration
+
+I = iter(L)
+next(I)               # 结果是1，获取迭代器中的下一个元素
+next(I)               # 结果是2，获取迭代器中的下一个元素
+next(I)               # 结果是3，获取迭代器中的下一个元素
+next(I)               # 得到异常StopIteration
+
+注意：对于文件，字典等内置元素自身就是一个迭代器，所以无需再使用iter函数。
+另外，对于sorted，enumerat=e等都会返回一个可迭代的对象，即无需再使用iter函数。
+甚至for循环也是如此。for实际上就是迭代器。
+
+X = 'spam'
+E = enumerate(X)
+next(E)   # 结果是(0, 's')
+next(E)   # 结果是(1, 'p')
+next(E)   # 结果是(2, 'a')
+next(E)   # 结果是(3, 'm')
+next(E)   # 此时E中已经没有元素，会得到一个异常，异常叫做StopIteration
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+StopIteration
+
+
+
+
+推导式
+推导式出现在[]中，如果出现在()中会得到可迭代的生成器表达式
+语法：
+[操作 for 变量 in 可迭代对象]
+L = [1, 2, 3, 4, 5]
+L = [x + 1 for x in L]
+L的结果是[2, 3, 4, 5, 6]
+
+语法：
+[操作 for 变量 in 可迭代对象 if 条件]
+L = [1, 2, 3, 4, 5]
+L = [x + 1 for x in L if x % 2 == 0]
+
+这个推导式的顺序是先对L的每一个元素对2求余，如果结果是0，则对这个元素进行加一
+L的结果是[3, 5]，这个结果是基于L=[1, 2, 3, 4, 5]的基础上得到的
+
+line = [line + '@' for line in open('mytext.txt') if line[0] == 'H']
+这个推导式的含义是对H开头的文件中的行进行拼接@
+
+
+推导式也是可以嵌套的，但是通常都难以理解，应该尽量避免使用
+[x + y for x in 'abc' for y in 'def']
+结果是['ad', 'ae', 'af', 'bd', 'be', 'bf', 'cd', 'ce', 'cf']
+就类似于其它语言中的多重循环
+res = []
+for x in 'abc':
+    for y in 'def':
+        res.append(x + y)
+
+print(res)
+
+⚠️推导式除了简单之外，它还是一种更基本的语法结构。
+追求这种简单语法结构的好处就是它可以在更多的场景下使用。
+
+
+
+迭代器
+L = [1, 2, 3, 4, 5]
+I = (x + 1 for x in L)  # 迭代器，可迭代对象
+所谓可迭代对象/迭代器就是可以用next()依次取出的内容
+
+
+函数
+为什么使用函数？
+模块化，将复杂工程拆分成若干个简单的模块，从而降低程序的书写和阅读难度。
+另外，使用函数也可以解决代码复用的问题。
+
+早期一个函数如果没有结果，通常被称为“过程”，有结果的才叫函数。
+一个函数有没有结果和是不是打印是两回事。
+⚠️判断一个函数是否有结果的黄金标准就是看他是否能赋值给一个变量，能就是有结果。
+
+语法：
+def 函数名(参数):
+    语句
+函数名的要求和变量名一致，但是建议用动词。
+参数就是一些暂时不确定值的变量，可以省略，没有参数的话()也不可以省略
+
+
+函数
+def fun():
+    ...        # ...是Python3新添加的内容，它并不是我们省略了某些东西，就是这样写的
+
+def fun1(): 
+    pass       # ...和pass在此处是等效的
+
+很多时候，pass和...都是语义上的区别，pass通常表示此处就这样了，真的不想写也没必要写，但是...表示可能以后会写。
+
+
+每一个函数的里面都隐含了一个return，一旦遇到return就表示函数结束执行。
+def f():
+    print(1)
+    return # 这种情况的return是可以不写的
+    # 一个return的后面如果没有任何内容就表示这个函数是没有结果的
+
+f()
+print(f())  # 此时我们说函数f没有结果，但是有输出
+
+
+
+def f():
+    print(1)
+    return 1  # 此时我们就说函数f有结果，结果是1
+
+z = f()
+print(f()+1)  # 此时我们说函数f没有结果，但是有输出
+
+
+def fun2():
+    return 'hello'   # 这个函数没有输出，但是有结果（返回值），结果可以存入变量，被打印，参与运算等等
+
+def fun3():
+    print('hello')   # 这个函数有输出，但是没有结果（返回值）
+
+
+def f():
+# def f() -> int :  # 元数据，此处的->表示这个函数最终会返回一个int类型的结果，但是不强迫，违反了也不报错
+    score = int(input('xx:'))
+    if score>100 or score < 0:
+        return  # Python中一个函数是否返回结果要看它最终执行了哪个return语句
+
+    if score >= 90:
+        return 'A'
+    elif score >= 80:
+        return 'B'
+    elif score >= 70:
+        return 'C'
+    elif score >= 60:
+        return 'D'
+    elif score < 60:
+        return 'E'
+
+print(f())
+
+
+
+def是一个语句，这个语句是在执行的时候才发挥效果的，Python是一个动态的编程语言，不会预编译代码
+此时，我们就可以将def写在if，while等其它语句中，甚至我们可以在if else里定义函数
+另外，def这个语句最终会返回一个对象，我们可以将其存入某一个变量中
+
+x = int(input(''))
+if x < 2: 
+    def func():       # 此时我们临时定一个函数是func，但是它是否真的被定义是取决于if条件的
+        ...
+else: 
+    def func():
+        ...
+    
+func()                # 调用func这个函数
+
+print(func())
+
+other = func
+print(other())
+
+
+将一个函数赋值给变量时，实际上是将这个函数产生的对象地址保存到这个变量中。
+当一个函数没有返回值的时候，我们对这个函数进行调用，print会打印出结果None
+
+在一个模块中，可以定义多个相同名字的函数，但最后最后一次出现的函数f才会生效。即便这些函数的参数不同。
+
+
+多态
+def times(x, y):
+    return x * y
+
+print(times(2, 4))
+print(times('HELLO', 4))
+print(times(['A'], 4))
+
+因为Python是动态的编程语言，变量没有类型的概念，所以多态在Python中是天然存在的，
+Python的设计思路是为了代码的灵活性，我们不去设置类型判断的门槛，而是在不支持操作时直接报错，比如print(times(['A'], {}))
+
+
+
+
+作用域：一个变量起作用的范围
+在函数中的变量都只在这个函数中可用，同时参数也可以被认为是函数中开头就已经使用的变量。
+我们将这些变量称为具有局部作用域的变量。
+void func(int i) {
+    int i = 1;    在C程序中，这种写法是不允许的
+}
+
+def func(i):
+    i = 1
+    i = 'hello' 
+
+
+Python将一个变量名被赋值的位置关联到一个命名空间上。
+每一个函数默认都有自己的命名空间，我们的交互式终端也有一个默认的命名空间被称为__main__
+在每一个模块中定义的变量被称为全局变量，具有全局作用域。
+Python存在一个内置作用域，这个内置作用域也是一个模块，叫做builtins
+
+
+LEGB规则：
+L（Local）表示局部作用域
+E（Enclosing）表示L外层的作用域，比如嵌套的def或者lambda中的作用域
+G（Global）表示全局作用域
+B（Built-in）表示内置作用域：在模块中预先定义好的一些名称，比如open，len等等
+
+
+global：在一个函数内部去访问外部作用域中的变量，global后面可以跟上多个变量，彼此之间用逗号分开。
+我们可以将global关键字后的变量理解为它们被映射到了整个模块作用域中
+‼️判断一个代码是否会出错，就是看一个命名空间中是否绑定了两个同名的变量
+例子1:
+X = 38
+
+def func():
+    X = 99      # 此处创建了局部变量X是99，覆盖了外部的变量X，也可以说X被绑定在函数func里面
+    print(X)
+    global X    # 此处会报错，因为global是想说从外部引进X，但是这个func中已经存在局部X
+    X = 88
+
+func()
+print(X)
+
+
+例子2：
+y, z = 1, 2
+def all_global():
+    global x
+    x = y + z
+
+print(x)       # 此处会报错，因为在我们执行代码的时候x依然是未定义的
+但是：
+如果去掉print(x)结果是正确的（因为此时程序没有被执行，所有all_global()根本没起效）
+如果在print(x)前调用all_global()，结果也是正确的。此时不仅x被创建，它还具有了全局作用域
+
+
+我们在Python应该尽量少的去使用全局变量。如果确实需要多模块通信，一个好的办法就是单独写一个模块，将这些变量全部放进去。
+
+
+
+
+内嵌作用域和闭包（closure）：内层函数可以记住外层函数中变量的内容
+def outer(X):
+    def inner(Y):
+        return X + Y
+    return inner     # 此处发生了闭包，此处我们返回的是内层的函数本身，但是内存函数此时记住了外层函数中X得值
+
+f = outer(3)         # 此时的调用记住了外层X的3，f已经表示的是内层函数了
+g = outer(4)
+print(f(1))
+print(g(1))
+
+
+nonlocal语句
+global可以在模块和函数作用域中书写，但是nonlocal只能在函数作用域中书写。
+global实际上是全局作用域（模块作用域），但是nonlocal一般只用于外层嵌套作用域。
+global后面的变量是可以暂时未定义的，但是nonlocal后面的变量必须在外层作用域中已经存在。
+def outer(x):
+    out = x
+
+    def inner(y):
+        nonlocal out
+        print(out)       # 此处体现了nonlocal可以访问外层作用域中的变量out
+        out = y          # 此处体现了nonlocal可以修改外层作用域中的变量out
+        print(out)
+    return inner
+
+
+f = outer(1)
+f(2)
+
+
+
+
+函数的参数：做一件事情的前提条件
+一个函数是否有参数，完全取决于这个函数做它的功能时是否缺少必要的条件。
+
+def f(x: int, y: float):  # 参数的元数据使用:写在参数后面，但是也不强迫
+    return x * y
+
+例子1: 打印hello这个单词5次，这个函数无需任何参数
+def f():
+    for i in range(0, 5):
+        print('hello')
+
+例子2: 求2个数的和，这个函数就需要2个参数
+def f(x, y):  # 此处的x和y叫做‼️形式参数（简称“形参”）
+    return x + y
+print(f(1, 2), f(3, 4))  # 此处的1，2，3，4，5，6叫做‼️实际参数（简称“实参”）
+print(f(5, 6))
+
+例子3：打印一个字符串5次，这个函数需要1个参数
+def f(message):  # 此处的message叫做‼️形式参数
+    for i in range(0, 5):
+        print(message)
+f('hello')  # 此处的hello叫做‼️实际参数
+f('world')  # 此处的world叫做‼️实际参数
+
+例子4：打印一个字符串若干次，这个函数需要2个参数
+def f(message, n): # n和message的顺序是无关的
+    for i in range(0, n):
+        print(message)
+f('hello', 3)
+f('world', 2)
+
+
+Python中所有的参数传递都是传地址（引用）。但是因为数字，字符串等不可变类型的存在，导致一部分传递好像是传值。
+
+‼️传递参数实际上传递的都是这个参数地址的拷贝
+例子1: 
+def f(x):
+    print('函数f传过来的参数x是', x)
+    x = 1
+    print('函数f中x=1之后的x是', x)
+
+x = 100
+f(x)：一个函数的调用在计算机中会产生一个栈帧（沙箱，或者说是一个和外部隔绝的独立空间）
+# 我们将x传递给f，实际上是将x的地址⚠️拷贝了一份给了f(x)
+# 一个函数结束后，这个栈帧就被销毁了
+print('调用f之后的x是', x)
+
+
+例子2: ⚠️通过参数传递进去的内容看似被修改了，但是实际函数结束后原来的值没有变化
+def f(x):
+    print('函数f传过来的参数x是', x)
+    x = [4,5,6]
+    print('函数f中x=1之后的x是', x)
+
+x = [1,2,3]
+f(x)
+print('调用f之后的x是', x)
+
+
+例子3: ⚠️通过参数传递进去的内容被这个函数给修改了
+def f(x):
+    print('函数f传过来的参数x是', x)
+    x[0] = 4
+    x[1] = 5
+    x[2] = 6
+    print('函数f中x=1之后的x是', x)
+
+x = [1,2,3]
+f(x)
+print('调用f之后的x是', x)
+
+‼️如果在函数中是给原始变量直接赋值，那么原始内容是不发生任何变化的。
+
+
+
+1. 参数按位置和按名字传递，以及参数的默认值
+def f(x, y=2, z=3):
+    print(x, y, z)
+
+f(1)
+f(4, 5)      # x=4， y=5
+f(4, y=5) 
+f(4, z=6)     
+f(z=6, 4)    # 错误：在一个既有名字也按顺序的参数传递时，应该先按顺序给定参数的值
+f(z=6, x=4)
+
+def f(x=1, y, z=3):    # 错误：一旦函数的参数有名字和默认值之后，就不再允许出现按位置赋值的参数了
+    ...
+‼️我们自己写函数的时候，要么都用按名字，要么都用按顺序，不要混着来。
+
+
+
+2. 可变数量的参数，用*表示，它实际上就是一个元组
+def f(*args): 
+    print(args)
+
+f()                   # 结果是()
+f(1)                  # 结果是(1, )
+f(1,2,3)              # 结果是(1, 2, 3)
+f((1,2,3))            # 结果是((1, 2, 3), )
+
+
+3. 按名字传递，用**表示，它实际上就是一个字典
+def f(**args): print(args)
+
+f()                  # 结果是{}
+f(x=1, y=2)          # 结果是{'x': 1, 'y': 2}
+
+
+4. 综合使用
+def f(x, y=2, *args, **args1): print(x, y, args, args1)
+
+def g(x, y=2, **args1, *args): ...  # 错误的，**必须出现在最后的位置
+
+def h(x, *args, y=2): ...  # 正确的
+
+def i(x, *args, y): ...  # 正确的
+
+
+
+5. 调用函数时的*和**
+def f(*args, **args1): print(args, args1)
+f()                                 # () {}
+f(1, 2, 3, x=1, y=2)                # (1, 2, 3) {'x': 1, 'y': 2}
+f((), **{'x': 1, 'y': 2})           # ((),) {'x': 1, 'y': 2}
+f(*(1, 2, 3), **{'x': 1, 'y': 2})   # (1, 2, 3) {'x': 1, 'y': 2}
+f((), {'x': 1, 'y': 2})             # ((), {'x': 1, 'y': 2}) {}
+
+
+def g(**args): print(args)
+g({'x': 1, 'y': 2})  # 错误的
+g(**{'x': 1, 'y': 2})  # 正确的{'x': 1, 'y': 2}
+
+
+6. 单独的星号
+单独的星号表示这个星号后面的所有参数都必须通过名字传递，单独的*后不允许再出现*和**
+def f(x, *, y, z = 1): print(x, y, z)    # 函数f只有三个参数，即x，y和z
+f(1, y=2, z=3) 
+
+def f(x, **):...  # Python中暂时没有单独的两个**，这是错误的
+
+
+
+
+函数的属性
+def func(a, b):
+    print('hello')
+
+print(func.__name__)
+print(func.__code__)
+print(func.__code__.co_code)
+print(func.__code__.co_argcount)
+
+
+
+函数的注解
+注解一般放在参数或者返回值的后面，用来给其它代码提供分析本代码的便利
+
+def func(x: 1, y: (), z: {}) -> int:
+    print('hello') 
+    return 1
+
+print(func.__annotations__)   # 结果是{'x': 1, 'y': (), 'z': {}, 'return': <class 'int'>}
+
+-> 表示函数返回值的注解
+参数的注解使用:来表示
+所有的注解都不会对本段代码产生任何影响。
+
+那么其它程序如何利用注解来分析本段代码呢？使用函数的属性annotations来完成
+
+
+
+lambda表达式：lambda类似于一个函数的实现，通常这个函数是没有名字的，所以我们有时候也叫它匿名函数
+lambda是表达式，不是语句。而def定义的函数确是一个语句。
+Python中的lambda表达式是一个单独的简单的实现，其中不能出现复杂内容。
+
+语法：
+lambda 参数1, 参数2, ....: 简单的实现
+
+对比一下函数和lambda
+def func(x, y, z): 
+    return x+y+z
+
+l = lambda x, y, z: x+y+z
+但是我们注意lambda是表达式，所以我们可以把一个表达式存入一个变量
+l = lambda x, y, z: x+y+z
+
+def hello(): pass
+f = hello      # 此处等于是将hello函数的地址存入f
+f()            # f调用这个函数
+hello()        # hello也可以继续调用这个函数
+f = hello()    # hello()这个函数调用运行完毕后的结果存入变量f
+
+
+定义函数的def是语句，我们不能
+f = def func(x, y, z): return x+y+z
+但是我们可以
+f = func
+
+
+
+生成器函数——函数中带有yield的可迭代对象
+例子：
+def func(num):
+    for i in range(num):
+        yield i # 此处不能用return，需要使用yield，表示产生一个结果，但是函数还要继续运行下去。
+
+f = func(3)     # 此时会得到一个生成器
+print(f)        # 结果是<generator object func at 0x100e8a350>
+print(iter(f))  # 结果是<generator object func at 0x1022ea350>，这和上一步的结果完全一致，生成器本身就是一个可迭代对象，所以iter还会得到它自身
+print(next(f))
+print(next(f))
+print(next(f))
+print(next(f))  # 结果是StopIteration
+
+为什么要考虑使用生成器？生成器对于产生大量结果的程序来讲效率上是比较高的。
+
+send函数对生成器的影响
+send函数其实是用产生的一个值来替换掉生成器中产生的值，可以被理解为是临时替换生成器的某一个或某几个结果
+send函数发送的这个值送给生成器之后，生成器才会继续执行。
+def func(num):
+    for i in range(num):
+        value = yield i
+        print(value)
+ 
+
+>>> f = func(10)
+>>> next(f)
+0                 # 此处的0是value = yield i产生的结果，此时print(value)还没有开始执行
+>>> next(f)
+None
+1
+>>> next(f)
+None
+2
+>>> f.send(888)
+888
+3
+>>> f.send(999)
+999
+4
+>>> next(f)
+None
+5
+>>> next(f)
+None
+6
+
+
+
+生成器表达式——放在()里的推导式——也是一个可迭代对象
+比如我们之前的生成器函数
+def func(num):
+    for i in range(num):
+        yield i
+
+可以变成一个生成器的表达式版本
+num = 3
+g = (i for i in range(num))   # 此处的()生成了一个可迭代对象，即类似iter之后的结果
+next(g)
+
+
+不管是生成器函数还是生成器表达式，它们默认都是单次的迭代对象，即一次迭代必须到结束为止
+比如系统自带的列表
+L = {1,2,3,4}
+I1 = iter(L)
+I2 = iter(L)
+next(I1) #结果是1
+next(I2) #结果是1
+
+但是我们自己书写的生成器对象，比如
+def func(num):
+    for i in range(num):
+        yield i
+
+f = func(5)
+I1 = iter(f)
+I2 = iter(f)
+next(I1)    # 结果是0
+next(I2)    # 结果是1
+
+
+
+Python3.X出现的新语法yield from
+def func1(x):
+    for i in range(x):
+        yield i
+等价的新语法形式是
+def func2(x):
+    yield from range(x)
+
+
+
+递归：自己调用自己，当到达出口条件的时候函数结束
+下面的func1和func2是等价的，func1是非递归版本，func2是递归版本
+def func1(num):
+    fac = 1
+    for i in range(1, num+1):
+        fac *= i
+    return fac
+print(func1(5))
+
+
+def func2(num):
+    if num == 1:    # 出口条件，递归终止条件，函数从此处结束
+        return 1
+    else:
+        return func2(num-1)*num
+print(func2(5))
+
+所有的递归不管多复杂，都可以写成只用循环的形式，但代价就是程序变得不好理解了。
+
+
+
+
+Python中函数实际上是一等公民！
+
+
+
+
+
+
+
+
+
+
